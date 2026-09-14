@@ -110,7 +110,7 @@ public class ZoneAffinityServerListFilter<T extends Server> extends
             if (((double) circuitBreakerTrippedCount) / instanceCount >= blackOutServerPercentageThreshold.getOrDefault()
                     || loadPerServer >= activeReqeustsPerServerThreshold.getOrDefault()
                     || (instanceCount - circuitBreakerTrippedCount) < availableServersThreshold.getOrDefault()) {
-                logger.debug("zoneAffinity is overriden. blackOutServerPercentage: {}, activeReqeustsPerServer: {}, availableServers: {}", 
+                logger.debug("zoneAffinity is overridden. blackOutServerPercentage: {}, activeReqeustsPerServer: {}, availableServers: {}", 
                         new Object[] {(double) circuitBreakerTrippedCount / instanceCount,  loadPerServer, instanceCount - circuitBreakerTrippedCount});
                 return false;
             } else {

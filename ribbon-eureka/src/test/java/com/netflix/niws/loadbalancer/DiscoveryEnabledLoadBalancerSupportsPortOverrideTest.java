@@ -199,7 +199,7 @@ public class DiscoveryEnabledLoadBalancerSupportsPortOverrideTest {
 
 
     /**
-     * Tests case where two different clients want to use the same instance, one with overriden ports and one without
+     * Tests case where two different clients want to use the same instance, one with overridden ports and one without
      *
      * @throws Exception for anything unexpected
      */
