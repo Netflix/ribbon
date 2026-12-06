@@ -10,6 +10,8 @@ import java.util.List;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.awaitility.Awaitility.await;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.mock;
@@ -44,6 +46,24 @@ public class WeightedResponseTimeRuleTest {
         Server chosen = rule.choose(loadBalancer, KEY);
 
         assertNotNull(chosen);
+    }
+
+    @Test(timeout = 2000)
+    public void returnsNullWhenWeightedServersAreDown() {
+        Server down = new Server("down");
+        setupLoadBalancer(singletonList(down));
+        WeightedResponseTimeRule weighted = new WeightedResponseTimeRule();
+        weighted.setWeights(singletonList(1.0));
+        assertNull(weighted.choose(loadBalancer, KEY));
+    }
+
+    @Test(timeout = 2000)
+    public void selectsLiveServerWhenOnlyDownServerHasWeight() {
+        Server live = server("live");
+        setupLoadBalancer(asList(new Server("down"), live));
+        WeightedResponseTimeRule weighted = new WeightedResponseTimeRule();
+        weighted.setWeights(asList(1.0, 1.0));
+        assertEquals(live, weighted.choose(loadBalancer, KEY));
     }
 
     private void waitUntilWeightsAreCalculated() {
