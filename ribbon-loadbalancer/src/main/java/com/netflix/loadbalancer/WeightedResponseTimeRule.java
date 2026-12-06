@@ -155,7 +155,6 @@ public class WeightedResponseTimeRule extends RoundRobinRule {
         return Collections.unmodifiableList(accumulatedWeights);
     }
 
-    @edu.umd.cs.findbugs.annotations.SuppressWarnings(value = "RCN_REDUNDANT_NULLCHECK_OF_NULL_VALUE")
     @Override
     public Server choose(ILoadBalancer lb, Object key) {
         if (lb == null) {
@@ -163,7 +162,7 @@ public class WeightedResponseTimeRule extends RoundRobinRule {
         }
         Server server = null;
 
-        while (server == null) {
+        for (int attempt = 0; attempt < 10; attempt++) {
             // get hold of the current reference in case it is changed from the other thread
             List<Double> currentWeights = accumulatedWeights;
             if (Thread.interrupted()) {
@@ -184,7 +183,7 @@ public class WeightedResponseTimeRule extends RoundRobinRule {
             // No server has been hit yet and total weight is not initialized
             // fallback to use round robin
             if (maxTotalWeight < 0.001d || serverCount != currentWeights.size()) {
-                server =  super.choose(getLoadBalancer(), key);
+                server =  super.choose(lb, key);
                 if(server == null) {
                     return server;
                 }
@@ -214,11 +213,15 @@ public class WeightedResponseTimeRule extends RoundRobinRule {
             if (server.isAlive()) {
                 return (server);
             }
-
-            // Next.
-            server = null;
         }
-        return server;
+
+        // Cached weights can give all live servers zero probability.
+        for (Server candidate : lb.getAllServers()) {
+            if (candidate != null && candidate.isAlive()) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     class DynamicServerWeightTask extends TimerTask {
