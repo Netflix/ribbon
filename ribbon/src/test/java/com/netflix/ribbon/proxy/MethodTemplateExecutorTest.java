@@ -85,6 +85,8 @@ public class MethodTemplateExecutorTest {
 
     @Test
     public void testGetQueryWithDomainObjectResult() throws Exception {
+        // A second proxy initializes the same processor provider.
+        RibbonDynamicProxy.registerAnnotationProcessors(AnnotationProcessorsProvider.DEFAULT);
         expectUrlBase("GET", "/movies/{id}");
 
         expect(requestBuilderMock.withRequestProperty("id", "id123")).andReturn(requestBuilderMock);
