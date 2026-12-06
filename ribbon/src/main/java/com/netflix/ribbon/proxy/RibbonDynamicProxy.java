@@ -20,6 +20,7 @@ import com.netflix.ribbon.DefaultResourceFactory;
 import com.netflix.ribbon.RibbonResourceFactory;
 import com.netflix.ribbon.RibbonTransportFactory;
 import com.netflix.ribbon.http.HttpResourceGroup;
+import com.netflix.ribbon.proxy.processor.AnnotationProcessor;
 import com.netflix.ribbon.proxy.processor.AnnotationProcessorsProvider;
 import com.netflix.ribbon.proxy.processor.CacheProviderAnnotationProcessor;
 import com.netflix.ribbon.proxy.processor.ClientPropertiesProcessor;
@@ -35,6 +36,11 @@ import java.util.Map;
  * @author Tomasz Bak
  */
 public class RibbonDynamicProxy<T> implements InvocationHandler {
+    private static final AnnotationProcessor[] BUILT_IN_PROCESSORS = {
+            new HttpAnnotationProcessor(), new HystrixAnnotationProcessor(),
+            new CacheProviderAnnotationProcessor(), new ClientPropertiesProcessor()
+    };
+
     private final ProxyLifeCycle lifeCycle;
     private final Map<Method, MethodTemplateExecutor> templateExecutorMap;
 
@@ -55,10 +61,13 @@ public class RibbonDynamicProxy<T> implements InvocationHandler {
     }
 
     static void registerAnnotationProcessors(AnnotationProcessorsProvider processors) {
-        processors.register(new HttpAnnotationProcessor());
-        processors.register(new HystrixAnnotationProcessor());
-        processors.register(new CacheProviderAnnotationProcessor());
-        processors.register(new ClientPropertiesProcessor());
+        synchronized (processors) {
+            for (AnnotationProcessor processor : BUILT_IN_PROCESSORS) {
+                if (!processors.getProcessors().contains(processor)) {
+                    processors.register(processor);
+                }
+            }
+        }
     }
 
     @Override
