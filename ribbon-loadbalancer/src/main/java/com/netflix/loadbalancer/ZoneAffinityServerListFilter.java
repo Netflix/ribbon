@@ -88,7 +88,7 @@ public class ZoneAffinityServerListFilter<T extends Server> extends
 
         overrideCounter = Monitors.newCounter("ZoneAffinity_OverrideCounter");
 
-        Monitors.registerObject("NIWSServerListFilter_" + niwsClientConfig.getClientName());
+        Monitors.registerObject("NIWSServerListFilter_" + niwsClientConfig.getClientName(), this);
     }
     
     private boolean shouldEnableZoneAffinity(List<T> filtered) {    
